@@ -38,3 +38,4 @@ Rejected:
 - `pnpm dev` reaches Metro at `http://localhost:8081`; T1 still needs the phone to confirm LAN loading and typing.
 - Expo Doctor reports 21/21 checks passed. It warns that Node 23.8 is outside the doctor CLI's supported engines; CI pins Node 22, and the project checks pass locally.
 - The web editor's default focus ring is removed with a web-only `outlineStyle` cast. React Native Web supports the property; React Native's `TextStyle` does not type it. No DOM stylesheet or custom HTML shell is needed.
+- CI passes remotely. Actions were updated to `checkout@v7`, `setup-node@v7`, and `pnpm/action-setup@v6` because the v4 runtimes are deprecated on GitHub runners.

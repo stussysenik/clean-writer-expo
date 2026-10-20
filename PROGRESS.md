@@ -14,6 +14,7 @@ Done:
 - `pnpm build` exports the web target: 1.1 MB JS, 3 files.
 - `pnpm dev` starts Metro at `http://localhost:8081`.
 - Exported web app renders in headless Chrome at 390x844; editor and live stats are present.
+- GitHub Actions passes on `main`: install, check, and web export.
 
 Next: T1 — boot the first slice in Expo Go on the phone.
 
