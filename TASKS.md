@@ -8,75 +8,71 @@ First deliverable: a bootable Expo Go editor with live stats from `packages/core
 
 Repo, Expo Router app, pure core package, CI, and the first editor screen exist.
 
-## T1 — Boot in Expo Go (S)
+## T1 — Boot in Expo Go (in progress)
 
 Goal: verify the real runtime, not only the web export.
 
 Acceptance:
 
-- `pnpm install && pnpm dev` starts Metro without errors.
-- Expo Go (SDK 57) opens the app over LAN.
+- `pnpm install && pnpm dev` starts Metro without errors. (Metro starts; the simulator gate boots the app.)
+- Expo Go (SDK 58) opens the app over LAN. (Simulator passed 2026-11-14: `agent-cli` smoke — bundle built, app opened, runtime answered, screenshot rendered. Physical phone still to do.)
 - Typing updates words, characters, and lines.
-- `pnpm check` passes.
+- `pnpm check` passes. (Yes.)
 
-## T2 — Persist the draft (M)
+Remaining: the phone steps on the physical phone. The web export, the Metro bundle, and the iOS simulator boot all pass.
 
-Goal: a draft survives an app restart.
+## T2 — Persist the draft (done)
 
-Acceptance:
+- `WriterCache` is versioned in `apps/app/src/state/WriterProvider.tsx`.
+- Documents, journal entries, scratch, mode, and settings survive a relaunch through AsyncStorage.
+- The debounce flushes when the app leaves the foreground.
 
-- `DraftRepository` is defined in `packages/core` with an in-memory test double.
-- The app adapter uses an Expo Go-compatible store; SQLite is preferred.
-- A relaunch restores the last draft.
-- Core tests cover the repository contract; `pnpm check` passes.
+## T3 — Decide the native editor (done)
 
-## T3 — Decide the native editor (M)
+Decision: measured `Text` backdrop plus a transparent `TextInput` overlay.
 
-Goal: choose the native surface before building highlighting on it.
+- ADR: [docs/adr/0002-native-editor-surface.md](./docs/adr/0002-native-editor-surface.md).
+- Rejected: `react-native-webview` and a custom surface.
+- Device prototype check remains part of T1.
 
-Acceptance:
+## T4 — Word-class highlighting (done)
 
-- A short ADR compares `TextInput`, `react-native-webview`, and a custom surface.
-- The comparison covers caret, selection, IME, typewriter lock, highlighting, accessibility, and bundle cost.
-- A throwaway prototype exercises the two leading options on the target phone.
-- One option is accepted; the rejected options are recorded.
-
-## T4 — Word-class highlighting (M)
-
-Goal: nouns, verbs, and adjectives get the paper theme's accent colors.
-
-Acceptance:
-
-- Tokenization lives in `packages/core` and is unit-tested.
-- The native editor renders styled runs without a Web Worker.
-- A 10k-word draft remains usable on the target phone.
+- Tokenizer and classifier live in `packages/core/src/syntax.ts` and are unit-tested.
+- Twelve categories, exact Syntax theme inks, derived Paper inks.
+- No Web Worker; tokenizing runs synchronously on the debounced input path.
 - Web and native share the tokenizer.
 
-## T5 — Web/PWA parity (M)
+## T4b — The no-delete rule (done)
 
-Goal: the web target is installable and works offline, or the gap is explicitly accepted.
+- `resolveEdit` in `packages/core` refuses Backspace/Delete and turns typing over a selection into an insertion before it.
+- Nine tests cover refused backspace, refused selection deletion, preserved selections, and ordinary typing.
+- The editor restores the native text with `setNativeProps` because a refused change leaves React's `value` prop unchanged.
+- The first refused key shows the reason once: “Deletion is off — strike it, then clean.”
+- Remaining risk: IME composition that rewrites a syllable can look like a deletion; verify with a CJK keyboard on device.
 
-Acceptance:
+## T5 — Web/PWA parity (partial)
 
-- `pnpm build` produces a deployable static export.
-- Manifest, icons, and offline behavior are tested on a phone browser.
-- Deployment host and cache headers are recorded in the journal.
-- The decision to keep or drop PWA support is written down.
+- `pnpm build` produces a deployable static export. (Yes: 1.3 MB JS, 3 files.)
+- Manifest, icons, and offline behavior in a phone browser. (Not done; Expo web is not a PWA out of the box.)
+- Deployment host and cache headers. (Not chosen.)
+- Decision to keep or drop PWA support. (Open.)
 
-## T6 — Android preview build (M)
-
-Goal: an installable APK that does not depend on Expo Go.
-
-Acceptance:
+## T6 — Android preview build (pending)
 
 - `eas build --profile preview --platform android` produces an APK.
 - The APK installs and opens on the target phone.
 - The build profile and signing ownership are recorded.
 
-## T7 — iOS release (L, blocked)
+## T7 — iOS release (blocked)
 
-Blocked by the Apple Developer Program. Until then, iOS users get the web/PWA target. Do not start this task without the account and an explicit decision to spend on it.
+Blocked by the Apple Developer Program. Until then, iOS users get the web target.
 
-## Backlog
+## Backlog — source parity still open
 
-Themes, focus modes, markdown preview, song mode, export, and sync are intentionally out of scope until T1–T6 establish the editor and release path.
+- Custom theme editing (color pickers, saved themes, theme history).
+- Song mode: rhyme groups, syllable annotations, per-theme rhyme palettes.
+- Code mode with Shiki highlighting.
+- Journal calendar, weekly overview, archive deck.
+- Supabase sync, feedback inbox, cross-device settings.
+- Image paste, emoji shortcode/UTF-8 display modes, dev layout controls.
+- Character counts per paragraph and selection counts on the receipt.

@@ -36,3 +36,7 @@ The editor is the only planned platform-specific module. The web target may use 
 - **Permanent Vite web + Expo mobile split:** duplicate shell and UI; drift.
 - **SDK 58:** unverified against the installed Expo Go.
 - **Promote `clean-writer` into a monorepo:** rejected by the owner; the source web app stays untouched.
+
+## Status update — 2026-11-14
+
+The SDK pin moved from 57 to 58. The phone’s Expo Go is SDK 58 only and iOS cannot install older Expo Go, so the SDK 57 project no longer opened on the device used for T1. The upgrade used `expo install expo@latest` + `expo install --fix` (see JOURNAL 2026-11-14); the “Alternatives considered: SDK 58” line above records why the pin was 57 when this ADR was accepted.

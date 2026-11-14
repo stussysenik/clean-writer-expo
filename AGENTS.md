@@ -1,13 +1,16 @@
 # Rules
 
-Global rules apply. These are repo-specific.
+Repo rules outrank the global bases on conflict (`~/Desktop/opencode-setup/AGENTS.md` for OpenCode, `~/Desktop/claude-md/CLAUDE.md` for Claude Code). This file keeps only what this repo changes and is a design decision — propose, quote the diff, wait for yes, then edit.
 
-- The runtime is **Expo Go, SDK 57**. Read the versioned docs at https://docs.expo.dev/versions/v57.0.0/ before adding an Expo API.
+- The runtime is **Expo Go, SDK 58**. Expo work goes through `expo-overview` first; before adding an Expo API, read the versioned docs at https://docs.expo.dev/versions/v58.0.0/.
+- Install Expo packages with `npx expo install --fix`, never by hand-bumping — the SDK pins are the alignment.
+- **pnpm only.** The workspace, lockfile, and scripts are all pnpm; bun never re-enters (see JOURNAL 2026-11-14). The phone's Expo Go is SDK 58 — upgrading the pin is an SDK task, not a dependency edit.
 - Start each testable slice with a failing test in `packages/core`; then implement; then run `pnpm check`.
-- Keep `packages/core` pure TypeScript. It may not import React, React Native, Expo, or DOM APIs.
-- Do not add a native module or config plugin without an ADR and an Expo Go compatibility check. Expo Go only contains the libraries bundled with the SDK.
-- Port behavior from `stussysenik/clean-writer`; do not copy its DOM editor into core. The editor is a platform-specific module.
-- One vertical slice at a time. Update `TASKS.md` and `PROGRESS.md`; record decisions and rejected paths in `JOURNAL.md`.
-- Keep the app runnable. `pnpm dev` must boot after every change.
-- Verify before claiming done: `pnpm check` and `pnpm build`.
-- No secrets in the repo. Use `EXPO_PUBLIC_*` only for values that are safe in a client bundle.
+- `packages/core` stays pure TypeScript: no React, React Native, Expo, or DOM imports.
+- No native module or config plugin without an ADR and an Expo Go compatibility check; Expo Go only ships SDK libraries.
+- Port behavior from `stussysenik/clean-writer`; never copy its DOM editor into core. The editor is a platform-specific module.
+- One vertical slice at a time. `TASKS.md` tracks order and acceptance, `PROGRESS.md` the current state, `JOURNAL.md` decisions and rejected paths; ADRs in `docs/adr/` are append-only.
+- Keep the app runnable: `pnpm dev` must boot after every change.
+- Verify before claiming done: `pnpm check` and `pnpm build`; for anything runtime-relevant also a Metro bundle or simulator boot (`npx expo export --platform ios --clear`, or the agent-cli smoke gate).
+- Do not remove the root `.npmrc` (`public-hoist-pattern[]=@types/react`) or add `paths` to `apps/app/tsconfig.json`: pnpm's isolated layout leaves third-party declaration files (e.g. react-native-svg) without React types otherwise, which revives TS2786. Metro follows tsconfig paths and would try to bundle `@types/react` as `react`. See JOURNAL 2026-11-14.
+- No secrets in the repo. `EXPO_PUBLIC_*` only for values safe in a client bundle.

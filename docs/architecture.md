@@ -9,29 +9,54 @@ apps/app (Expo Router)
   └── iOS      -> blocked by the Apple account; web is the interim target
 
 packages/core
-  └── pure TypeScript: stats, theme tokens, document model, future domain rules
+  └── pure TypeScript: themes, tokens, stats, syntax, focus, markdown, model
 ```
 
-One repo, one component tree, one version. The outputs differ by platform adapter, not by product.
+One repo, one component tree, one version. The outputs differ by platform
+adapter, not by product.
 
 ## Boundaries
 
-- `packages/core` has no React, React Native, Expo, or DOM imports. It is the testable center.
+- `packages/core` has no React, React Native, Expo, or DOM imports. It is the
+  testable center.
 - `apps/app` owns routing, platform APIs, storage adapters, and rendering.
-- The editor is the expected platform split. Web can use a DOM surface; native uses React Native or a WebView. Everything around the editor stays shared.
-- Native-only packages must be in Expo Go, or the decision needs an ADR and a development build.
+- The editor is the platform split: a measured `Text` backdrop plus a
+  transparent `TextInput` (ADR 0002). Everything around it is shared.
+- Native-only packages must be in Expo Go, or the decision needs an ADR and a
+  development build.
 
-## First-slice data flow
+## Data flow
 
 ```text
-TextInput
-  -> draft state
-  -> summarize(draft)          [core]
-  -> footer: words / chars / lines
+TextInput (content)
+  -> tokenize(content)             [core]
+  -> focusRangeAt(content, caret)  [core]
+  -> struckRanges(content)         [core]
+  -> styled spans -> measured Text backdrop
+  -> summarize(content)            [core]  -> toolbar count + receipt
 
-T2 adds:
-draft state <-> DraftRepository <-> expo-sqlite
+WriterProvider
+  -> documents / journal / scratch / settings
+  -> 400 ms debounce -> AsyncStorage (versioned key)
+  -> flush on AppState background
 ```
+
+Mode routing mirrors the web app: Write and Novel share one buffer, Journal owns
+dated entries keyed by the writer's local day. Opening a document or a journal
+date swaps the buffer; the provider writes the outgoing text into its owner in
+the same state transition.
+
+## Chrome map
+
+| Web app | Expo port |
+| --- | --- |
+| Floating top bar over the page | Static header row (no text under icons) |
+| Left bookmark ribbon | Same rail, 44 pt hit areas |
+| Draggable harmonica panels | Bottom sheets with one grabber and one close |
+| `⌘K` command palette | Same palette, searchable, opened from the header/toolbar |
+| Bottom action strip | Same strip, hidden while the keyboard is up |
+| Word-count receipt | Receipt sheet with the same dashed tally |
+| Theme customizer | Settings sheet: theme, page face, type, leading, tracking |
 
 ## Feedback loop
 
@@ -44,9 +69,6 @@ failing core test -> smallest implementation -> pnpm test
 ## Deployment
 
 - Web: `pnpm build`, then serve `apps/app/dist` from a static host.
-- Android: EAS Build profile `preview` for an internal APK; `production` for a store build.
-- iOS: no native release until the Apple Developer account exists. The web target is the fallback.
-
-## Open decision
-
-T3 chooses the native editor surface. Do not build highlighting or typewriter behavior on an unverified assumption about caret and selection support.
+- Android: EAS Build profile `preview` for an internal APK; `production` for a
+  store build.
+- iOS: no native release until the Apple Developer account exists.
