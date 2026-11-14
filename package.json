@@ -7,7 +7,7 @@
     "node": ">=20.19.0"
   },
   "scripts": {
-    "dev": "pnpm --filter @clean-writer/app start",
+    "dev": "bash scripts/dev.sh",
     "android": "pnpm --filter @clean-writer/app android",
     "web": "pnpm --filter @clean-writer/app web",
     "build": "turbo run build",
