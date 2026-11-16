@@ -14,3 +14,10 @@ Repo rules outrank the global bases on conflict (`~/Desktop/opencode-setup/AGENT
 - Verify before claiming done: `pnpm check` and `pnpm build`; for anything runtime-relevant also a Metro bundle or simulator boot (`npx expo export --platform ios --clear`, or the agent-cli smoke gate).
 - Do not remove the root `.npmrc` (`public-hoist-pattern[]=@types/react`) or add `paths` to `apps/app/tsconfig.json`: pnpm's isolated layout leaves third-party declaration files (e.g. react-native-svg) without React types otherwise, which revives TS2786. Metro follows tsconfig paths and would try to bundle `@types/react` as `react`. See JOURNAL 2026-11-14.
 - No secrets in the repo. `EXPO_PUBLIC_*` only for values safe in a client bundle.
+
+## Decision protocol (owner's mode)
+
+- Multi-part asks are a queue, never a batch. Enumerate the full queue once up front, then ask one decision at a time, in order.
+- Each decision is a short numbered list of concrete options with my pick marked inline; no multiple-choice forms; each closed by your yes/no.
+- Nothing for a decision gets built before its yes. A no shrinks scope; approval never carries to the next decision.
+- When you ask to overwrite an AGENTS.md, I propose the full change as a quoted diff and wait for the yes — I never edit first.
